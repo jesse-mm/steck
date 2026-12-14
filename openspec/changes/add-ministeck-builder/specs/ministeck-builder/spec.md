@@ -235,6 +235,41 @@ The settings page SHALL let the user save the current picture as a named creatio
 - **THEN** the page tells the user that the creation was not saved
 - **AND** the current picture stays open
 
+### Requirement: Share by link
+The settings page SHALL let the user share a saved creation as a link in the share link format. The page SHALL copy the link or open the share sheet of the phone. The link data stays in the URL hash and does not go to a server.
+
+#### Scenario: Share a creation
+- **WHEN** the user chooses share on the saved creation "Kat"
+- **THEN** the page gives a link that holds "Kat" in the URL hash
+
+#### Scenario: Long link
+- **WHEN** the share link is long
+- **THEN** the page shows the link length and tells the user that some apps cut long links
+
+### Requirement: Import from link
+The settings page SHALL import a creation from a share link that the user pastes, and SHALL save it as a new creation. If the page opens with a share link in the Pebble app, the page SHALL import the creation at once. If the page opens with a share link in a normal browser, the page SHALL show a preview and the steps to import the link in the Pebble app.
+
+#### Scenario: Paste a valid link
+- **WHEN** the user pastes a valid share link in the import field
+- **THEN** the page saves the creation as a new creation and opens it
+
+#### Scenario: Existing creation with the same name
+- **WHEN** the user imports a creation with the name of a saved creation
+- **THEN** the page saves the import as a new creation and keeps the saved creation
+
+#### Scenario: Damaged link
+- **WHEN** the user pastes a link with damaged data
+- **THEN** the page does not import the creation
+- **AND** the page tells the user that the link cannot be read
+
+#### Scenario: Name with HTML
+- **WHEN** an imported creation has the name `<img src=x onerror=alert(1)>`
+- **THEN** the page shows the name as plain text and runs no script
+
+#### Scenario: Link opened in a normal browser
+- **WHEN** a user opens a share link in a normal phone browser
+- **THEN** the page shows a preview of the creation, a button to copy the link and the steps to import it in the Pebble app
+
 ### Requirement: Starter catalog
 The settings page SHALL offer a starter catalog of original designs. The first design is a penguin. More designs, for example animals and sets of four themed pictures, can come later with no code change. The user can open a design as a picture to edit or as a template guide. The catalog contains no designs copied from commercial kits.
 

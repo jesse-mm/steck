@@ -22,18 +22,19 @@ This change grows out of an explore session on 2026-12-14. The Ministeck facts c
   - Paint: the user paints cells, and the page cuts the cells into pieces.
 - The palette is the Ministeck colors, snapped to Pebble colors. A toggle allows all 64 Pebble colors.
 - The user saves creations on the phone in a JSON format and can open, rename, copy and delete them.
+- A user shares a creation as a link. The link holds the compressed creation in the URL hash. Another user pastes the link in the settings page to import the creation.
 - A starter catalog of original designs ships with the settings page. It starts with one penguin, and more designs come later. The user can open a design as a picture or as a template.
 - The phone sends the finished picture to the watch, and the watch stores it.
 - The project files that name four platforms change to name two: `openspec/config.yaml`, `AGENTS.md`, `README.md` and `watchface/package.json`.
 
-Non-goals: round watches, a backend server, user accounts, sharing pictures between users, and physical kit orders. The catalog has no designs or photos copied from commercial Ministeck kits or shops. The template mode does not check or block what the user sends. The watch shows what the user built.
+Non-goals: round watches, a backend server, user accounts, sharing through a server, and physical kit orders. The catalog has no designs or photos copied from commercial Ministeck kits or shops. The template mode does not check or block what the user sends. The watch shows what the user built.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `ministeck-model`: the piece shapes, the placement rules, the palette and the grid sizes per watch. It also covers the compact picture format that the phone sends and the watch stores, and the creation JSON format.
-- `ministeck-builder`: the settings page. It covers the photo, template, place and paint modes. It also covers the grid size and palette controls and the preview. It covers the time duration and the clock format from the phone locale. Last, it covers the saved creations, the starter catalog and the send to the watch.
+- `ministeck-model`: the piece shapes, the placement rules, the palette and the grid sizes per watch. It also covers the compact picture format that the phone sends and the watch stores, the creation JSON format and the share link format.
+- `ministeck-builder`: the settings page. It covers the photo, template, place and paint modes. It also covers the grid size and palette controls and the preview. It covers the time duration and the clock format from the phone locale. Last, it covers the saved creations, share links, the starter catalog and the send to the watch.
 
 ### Modified Capabilities
 

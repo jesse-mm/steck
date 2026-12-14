@@ -104,3 +104,19 @@ A creation SHALL be stored as one JSON document. The document holds a format nam
 #### Scenario: Invalid pieces
 - **WHEN** a creation JSON holds a piece with an invalid shape or an overlap
 - **THEN** the page does not open the creation
+
+### Requirement: Share link format
+A share link SHALL hold one creation in the URL hash under the key `c`. The value is a link format version, a dot and the compressed creation JSON in base64url. The link data SHALL be at most 64 KB, and the creation JSON after decompression SHALL be at most 512 KB.
+
+#### Scenario: Round trip
+- **WHEN** a creation is written to a share link and read back
+- **THEN** the creation has the same name, grid, plate color, palette choice and pieces
+
+#### Scenario: Unknown link version
+- **WHEN** a share link has a link format version that the page does not know
+- **THEN** the page does not import the creation
+- **AND** the page tells the user that the link is from a newer version of steck
+
+#### Scenario: Data too large
+- **WHEN** the link data or the decompressed JSON is over its limit
+- **THEN** the page does not import the creation

@@ -231,25 +231,54 @@ Alternatives considered:
 - Scrape set photos from shops such as ministeck-online.nl. The pages hold only box photos, and the designs belong to the brand or its licensors.
 - Generate the designs from photos at build time. The result is a tiler guess, not a designed piece layout.
 
-### D18. Pointer Events for drag, drop outline and pinch zoom
+### D18. interact.js for drag, grid snap and pinch zoom
 
-The editor uses Pointer Events (one browser API for touch, mouse and pen) on one canvas. The page tracks the active pointers by `pointerId`:
+The editor uses interact.js 1.10.29 (MIT, no dependencies) for the drag and the pinch. interact.js works on Pointer Events (one browser API for touch, mouse and pen). Steck keeps only its own parts: the fit check and the drawing of the outline.
 
-- One pointer that starts on the tray or on a placed piece starts a piece drag.
-- One pointer in paint mode starts a paint stroke.
-- A second pointer during a drag gives no zoom. The turn button turns the piece.
-- Two pointers with no drag start a pinch. The zoom changes with the distance between the pointers, around their center point. The grid moves with that center point.
+- The pieces in the tray and the placed pieces are `draggable`. A drag ends in a drop on the grid element, which holds the canvas.
+- The `snap` modifier with `interact.snappers.grid` snaps the drag point to the cell size at the current zoom. The grid origin is the top left corner of the grid.
+- For `pointerType` `touch`, a custom snap target moves the point up by a fixed offset of about 1 cm (CSS px from the device pixel ratio) before the snap. A mouse or pen gets no offset.
+- On each `dragmove`, the page draws the outline on the snapped cells. The outline uses the same fit check as `pieces.js`, so the outline and the drop cannot disagree. On `dragend`, the page places the piece if it fits.
+- The grid element is `gesturable`. A two-finger gesture changes the zoom by `event.scale` around the gesture center, and moves the grid with that center. A double tap resets the zoom.
+- In paint mode, a one-finger drag on the grid is a paint stroke, not a piece drag.
+- The grid element has `touch-action: none`, so the browser does not scroll or zoom the page itself.
 
-During a drag, the page maps the pointer to a grid cell through the current zoom and pan. For `pointerType` `touch`, the page first moves the point up by a fixed offset of about 1 cm (CSS px from the device pixel ratio). The outline uses the same fit check as `pieces.js`, so the outline and the drop cannot disagree. The canvas has `touch-action: none`, so the browser does not scroll or zoom the page itself.
-
-The zoom has a range from "full grid fits the screen" to a cell size of about 12 mm on screen. A double tap resets the zoom.
+The zoom has a range from "full grid fits the screen" to a cell size of about 12 mm on screen.
 
 Alternatives considered:
 
-- Tap to place, with no drag. The finger hides the target cell, which is the problem this decision solves.
-- Separate Touch Events and Mouse Events. Two code paths for the same behavior.
+- dnd-core 16.0.1, the engine of React DnD. Its last release was in 2022, it needs redux and a backend, and touch needs `react-dnd-touch-backend`. It has no grid snap and no pinch, and its drop targets are DOM elements, not canvas cells.
+- @dnd-kit/dom 0.5.4. Plain JS and active, but still before version 1.0, with no grid snap and no pinch.
+- Our own Pointer Events code. It is possible, but interact.js already solves the snap, the gesture and the browser differences.
+- Tap to place, with no drag. The finger hides the target cell.
 - A magnifier lens under the finger. It works, but the outline offset is simpler and keeps the full grid in view.
-- Zoom buttons only. Slower than a pinch, and they do not choose the zoom center.
+
+### D19. Share links: deflated creation JSON in the URL hash
+
+A share link has this form:
+
+```
+https://<site>/#c=1.<base64url of deflate-raw(creation JSON)>
+```
+
+The `1.` is the link format version. The shared module `share.js` writes and reads the link. It uses fflate 0.8.4 (MIT) for deflate, because the built-in `CompressionStream` is missing in older webviews. A test in Node checks the round trip and the size of a large creation.
+
+The share data uses the hash key `c`, so it does not clash with the Pebble state in the hash (D1). The part after `#` never goes to the server, so the site never sees the creations.
+
+Import has three paths:
+
+- The settings page in the Pebble app has an "Import from link" field. The user pastes a link, and the page reads the creation and saves it as a new creation.
+- If the page opens with `#c=` in the Pebble app webview, the page imports at once.
+- If the page opens with `#c=` in a normal browser, the page shows a preview, a "Copy link" button and the steps to import in the Pebble app. That page cannot send to the watch, and its localStorage is not the webview storage.
+
+A share link is untrusted input. `share.js` refuses link data over 64 KB and inflated JSON over 512 KB. Then `creation.js` checks the version and every piece. The page shows the creation name as text only, never as HTML. An import always makes a new creation and never replaces one.
+
+Alternatives considered:
+
+- Plain base64 with no compression. A large creation gives a link of about 107 KB, which many chat apps cut off.
+- The 1-byte-per-cell watch format in the link. It is small, but it loses the name and needs the pieces rebuilt from the join flags.
+- A deep link into the Pebble app. The Pebble app has no deep link to the settings page of a watchface.
+- A share service on the server. Steck has no backend (proposal non-goal).
 
 ## Risks / Trade-offs
 
@@ -261,6 +290,8 @@ Alternatives considered:
 - [Ministeck is a registered brand of Feuchtmann GmbH] → Steck uses the word only for the style and the color names. Steck does not use the logo.
 - [The Pebble app JS engine has no `Intl`] → The format from the settings page stays in use. The watch setting is the last fallback.
 - [A catalog design looks like a known commercial kit] → Review each design before it is added. Record the review in the commit message.
+- [A chat app cuts a long share link] → The page shows the link length. If the link is long, the page tells the user that some apps cut long links.
+- [interact.js and the Pebble app webview differ in touch handling] → Task 1 also tests a drag and a pinch in the webview on both phones.
 - [Slow redraw on emery at 3 px (5016 cells)] → Measure the redraw time on a device. Record it under Findings.
 
 ## Migration Plan
