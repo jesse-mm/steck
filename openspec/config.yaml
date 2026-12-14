@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Project overview: Steck is a Pebble watchface. It has two parts: the watch
+  side (C in watchface/src/c) and the phone side (PebbleKit JS in
+  watchface/src/pkjs). There is no backend server.
+
+  Constraints:
+  - Designs and tasks must cover all four watch platforms: basalt (144x168),
+    chalk (180x180 round), emery (200x228) and gabbro (260x260 round).
+  - Watch memory and AppMessage size are tight; state the cost of new watch-side data.
+  - PebbleKit JS code is ES5 and CommonJS.
+  - Commit messages are Conventional Commits.
+
+  openspec/specs/ holds the behaviour that is live today, one flat kebab-case
+  directory per capability. Link history and rationale to the archived change's
+  design.md; do not copy history into specs.
+
+rules:
+  proposal:
+    - Write short, clear sentences with proper punctuation.
+    - Break distinct points into separate paragraphs; avoid walls of text.
+    - Include a "Non-goals" line under What Changes when scope could be read wider than intended.
+    - Link the investigation, RFC, or earlier doc the change grows out of, if one exists.
+
+  design:
+    - Number every decision consistently as D1, D2, D3, ...
+    - Write short, clear sentences with proper punctuation; break distinct points into separate paragraphs instead of walls of text.
+    - Put "Alternatives considered" in its own block as a bulleted list (one bullet per alternative), never appended inline to the rationale paragraph.
+    - End with empty "## Findings" and "## Rollout log" sections. Fill them in during apply (surprises, measurements, per-environment rollout notes) so the archived design.md becomes the feature's full history.
+
+  tasks:
+    - Include a task to run npm run lint and npm test.
+    - For watch-side changes, include a task to build and check each platform in the emulator (see AGENTS.md).
+    - Record implementation findings and rollout notes in the change's design.md (Findings / Rollout log) rather than a separate doc.
+    - 'End with a task to link "Design and history: <archived design.md path>" under the Purpose of every new main spec after archiving.'

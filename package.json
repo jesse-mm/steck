@@ -1,0 +1,21 @@
+{
+  "name": "steck",
+  "private": true,
+  "license": "MIT",
+  "description": "Pebble watchface",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "node --test 'watchface/test/*.test.js'",
+    "build:watch": "cd watchface && pebble build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}

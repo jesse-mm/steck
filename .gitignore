@@ -1,0 +1,6 @@
+node_modules/
+watchface/build/
+.env
+*.pbw
+.DS_Store
+.lock-waf*
