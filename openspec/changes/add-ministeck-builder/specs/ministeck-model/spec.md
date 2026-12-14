@@ -56,14 +56,15 @@ The rendered picture SHALL show the edge between two touching pieces. This rule 
 - **THEN** the 4 cells show as one block with no edge inside it
 
 ### Requirement: Ministeck palette
-The Ministeck palette SHALL contain the standard Ministeck colors. Each color is snapped to the nearest of the 64 Pebble colors, and colors that snap to the same Pebble color merge into one entry. Each entry keeps its Ministeck code and name. The metallic colors and the glow color are not in the palette.
+The Ministeck palette SHALL contain the standard Ministeck colors. Each color is snapped to the nearest of the 64 Pebble colors, and colors that snap to the same Pebble color merge into one entry. An entry keeps the Ministeck code and name of each color that it holds. The metallic colors and the glow color are not in the palette.
 
 #### Scenario: Two colors snap together
 - **WHEN** two Ministeck colors snap to the same Pebble color
 - **THEN** the palette shows one entry for that Pebble color
+- **AND** the entry holds the codes and names of both Ministeck colors
 
 #### Scenario: Color name
-- **WHEN** the user points at a palette entry
+- **WHEN** the user selects a palette entry
 - **THEN** the page shows the Ministeck code and name, for example `31601 A Schwarz`
 
 ### Requirement: Full Pebble palette
@@ -73,12 +74,29 @@ The full palette SHALL contain all 64 Pebble colors.
 - **WHEN** the full palette is active
 - **THEN** the user can choose from 64 colors
 
+### Requirement: Color limit of one picture
+A picture that goes to the watch SHALL use at most 63 colors. The limit applies to the piece colors. The plate color does not count.
+
+#### Scenario: Photo with 64 colors
+- **WHEN** the page makes a picture from a photo and the result has 64 colors
+- **THEN** the page merges the least used color into its nearest color in the picture
+- **AND** the picture has 63 colors
+
+#### Scenario: Hand-built picture with 64 colors
+- **WHEN** the user built a picture with 64 colors by hand and chooses to send
+- **THEN** the picture is not sent
+- **AND** the settings page tells the user that a picture can hold at most 63 colors
+
 ### Requirement: Picture format size limit
-The encoded picture SHALL contain the grid size, the plate color and every piece with its color. The encoded picture SHALL be at most 3584 bytes, so that it fits in the watch storage.
+The encoded picture SHALL contain the grid size, the plate color and every piece with its shape, its place and its color. The encoded picture SHALL be at most 3584 bytes, so that it fits in the watch storage. An empty cell costs 4 bits, and a piece costs 10 bits.
 
 #### Scenario: Picture within the limit
 - **WHEN** an encoded picture is 3584 bytes or smaller
 - **THEN** the phone can send the picture to the watch
+
+#### Scenario: Full picture on the largest grid
+- **WHEN** a picture on emery at cell size 3 has 2000 pieces and no empty cell
+- **THEN** the encoded picture is 3584 bytes or smaller
 
 #### Scenario: Picture over the limit
 - **WHEN** an encoded picture is larger than 3584 bytes
@@ -89,12 +107,23 @@ The encoded picture SHALL contain the grid size, the plate color and every piece
 - **WHEN** a picture is encoded and then decoded
 - **THEN** the decoded picture has the same grid size, plate color, pieces and colors
 
+#### Scenario: Damaged picture data
+- **WHEN** encoded picture data has an unknown version, an invalid piece code, a piece outside the grid or an early end
+- **THEN** the decoder refuses the data and gives no picture
+
 ### Requirement: Creation JSON format
-A creation SHALL be stored as one JSON document. The document holds a format name, a format version, a name, the grid (columns, rows, cell size), the plate color, the palette choice and every piece with its shape, turn, position and color. The saved creations and the starter catalog SHALL use the same format.
+A creation SHALL be stored as one JSON document. The document holds a format name, a format version and a name. It holds the grid (columns, rows, cell size), the plate color and the palette choice. It holds every piece with its shape, turn, position and color. The document can also hold a template guide as a second list of pieces on the same grid. The saved creations and the starter catalog SHALL use the same format.
 
 #### Scenario: Round trip
 - **WHEN** a creation is written to JSON and read back
 - **THEN** the creation has the same name, grid, plate color, palette choice and pieces
+
+#### Scenario: Round trip with a guide
+- **WHEN** a creation with a template guide is written to JSON and read back
+- **THEN** the creation has the same guide pieces
+
+### Requirement: Creation JSON is tested at read
+The page SHALL refuse a creation JSON with an unknown format version or an invalid piece. The page SHALL refuse a name that is empty or longer than 60 characters. The page SHALL refuse a grid outside the allowed sizes and a color that is not a Pebble color. The same rules apply to the pieces of a template guide.
 
 #### Scenario: Unknown version
 - **WHEN** the page reads a creation JSON with a format version that it does not know
@@ -105,12 +134,24 @@ A creation SHALL be stored as one JSON document. The document holds a format nam
 - **WHEN** a creation JSON holds a piece with an invalid shape or an overlap
 - **THEN** the page does not open the creation
 
+#### Scenario: Grid outside the allowed sizes
+- **WHEN** a creation JSON has a cell size of 5, or more than 66 columns, or more than 76 rows
+- **THEN** the page does not open the creation
+
+#### Scenario: Color that is not a Pebble color
+- **WHEN** a creation JSON holds a piece with the color `123456`
+- **THEN** the page does not open the creation
+
 ### Requirement: Share link format
-A share link SHALL hold one creation in the URL hash under the key `c`. The value is a link format version, a dot and the compressed creation JSON in base64url. The link data SHALL be at most 64 KB, and the creation JSON after decompression SHALL be at most 512 KB.
+A share link SHALL hold one creation in the URL hash under the key `c`. The value is a link format version, a dot and the compressed creation JSON in base64url. The link data SHALL be at most 64 KB, and the creation JSON after decompression SHALL be at most 512 KB. A share link holds no template guide.
 
 #### Scenario: Round trip
 - **WHEN** a creation is written to a share link and read back
 - **THEN** the creation has the same name, grid, plate color, palette choice and pieces
+
+#### Scenario: Creation with a guide
+- **WHEN** a creation with a template guide is written to a share link and read back
+- **THEN** the creation has the same pieces and no guide
 
 #### Scenario: Unknown link version
 - **WHEN** a share link has a link format version that the page does not know
